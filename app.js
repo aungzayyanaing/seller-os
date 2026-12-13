@@ -270,9 +270,9 @@ function applyI18n() {
     const ic = el.getAttribute("data-icon");
     if (ic) el.insertAdjacentHTML("afterbegin", icon(ic));
   });
-  document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
-    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"), lang));
-    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-ph"), lang));
+  document.querySelectorAll("[data-i18n-ph], [data-i18n-aria]").forEach(function (el) {
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph") || el.getAttribute("data-i18n-aria"), lang));
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-ph") || el.getAttribute("data-i18n-aria"), lang));
   });
   /* Static icon slots (no label to translate): fill once, never duplicate. */
   document.querySelectorAll("[data-icon]").forEach(function (el) {
@@ -643,7 +643,7 @@ function renderOrders() {
       "<td>" + esc(o.customerName) + "</td>" +
       '<td class="num">' + fmt(o.total) + "</td>" +
       "<td>" + esc(t("pay." + o.payment, lang)) + "</td>" +
-      '<td><select class="status-select" data-order-status="' + o.id + '">' +
+      '<td><select class="status-select" data-order-status="' + o.id + '" aria-label="' + esc(t("orders.status", lang)) + " " + esc(o.number) + '">' +
       STATUSES.map(function (st) {
         return '<option value="' + st + '"' + (st === o.status ? " selected" : "") + ">" + esc(t("status." + st, lang)) + "</option>";
       }).join("") + "</select></td>" +
