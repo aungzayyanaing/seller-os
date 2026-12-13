@@ -183,13 +183,28 @@ function isValidState(s) {
       isNum(e.amount) && isStr(e.date);
   });
 }
+/* Older data may lack seq (or lag behind it): derive the next order /
+   product numbers from existing records so a number is never reused. */
+function ensureSeq(s) {
+   if (!s.seq) s.seq = { order: 1001, product: 101 };
+   s.seq.order = Math.max(1001, Math.floor(s.seq.order));
+   s.seq.product = Math.max(101, Math.floor(s.seq.product));
+   s.orders.forEach(function (o) {
+      const m = /^SO-(\d+)$/.exec(o.number);
+      if (m) s.seq.order = Math.max(s.seq.order, +m[1] + 1);
+   });
+   s.products.forEach(function (p) {
+      const m = /^SKU-(\d+)$/.exec(p.sku || "");
+      if (m) s.seq.product = Math.max(s.seq.product, +m[1] + 1);
+   });
+}
 function load() {
   const raw = lsGet();
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
     if (!isValidState(parsed)) return null;
-    if (!parsed.seq) parsed.seq = { order: 1001, product: 101 };
+    ensureSeq(parsed);
     if (!parsed.settings) parsed.settings = { lang: lang };
     return parsed;
   } catch (e) { return null; }
@@ -869,7 +884,7 @@ function importJSON(file) {
       }
       state = parsed;
       orderLines = []; /* lines referenced the previous state's products */
-      if (!state.seq) state.seq = { order: 1001, product: 101 };
+      ensureSeq(state);
       if (!state.settings) state.settings = { lang: lang };
       lang = state.settings.lang || lang;
       save();
