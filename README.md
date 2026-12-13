@@ -2,6 +2,8 @@
 
 A free, offline-first business manager for small sellers — built for Myanmar shop owners and resellers. Track products, orders, customers, expenses, and profit in one place. No account, no server, no internet needed: all data stays in your browser.
 
+**Live demo:** https://aungzayyanaing.github.io/seller-os/
+
 ## Features
 
 - **Dashboard** — today's revenue, this month's profit, pending orders, low-stock alerts, a 14-day revenue chart, top products, and recent orders.
