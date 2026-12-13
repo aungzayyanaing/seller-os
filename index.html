@@ -84,7 +84,7 @@
     <section id="view-products" class="view">
       <div class="toolbar">
         <div class="search-wrap"><span class="search-icon" data-icon="search"></span><input type="search" id="product-search" data-i18n-ph="products.searchPh" placeholder="ကုန်ပစ္စည်း ရှာရန်..."></div>
-        <select id="product-category-filter"></select>
+        <select id="product-category-filter" data-i18n-aria="products.category"></select>
         <button class="btn primary" id="btn-add-product" data-i18n="products.add" data-icon="plus">ကုန်ပစ္စည်း အသစ်ထည့်ရန်</button>
       </div>
       <div class="card table-wrap">
@@ -112,7 +112,7 @@
         <h2 data-i18n="order.customer">ဖောက်သည်</h2>
         <div class="form-grid">
           <div class="field">
-            <select id="order-customer"></select>
+            <select id="order-customer" data-i18n-aria="order.customer"></select>
           </div>
           <div class="field">
             <input type="text" id="order-new-name" data-i18n-ph="order.newCustomerName" placeholder="ဖောက်သည်အသစ် အမည်" autocomplete="name">
@@ -179,7 +179,7 @@
     <!-- Orders -->
     <section id="view-orders" class="view">
       <div class="toolbar">
-        <select id="order-status-filter"></select>
+        <select id="order-status-filter" data-i18n-aria="orders.status"></select>
       </div>
       <div class="card table-wrap">
         <table class="table">
@@ -234,13 +234,13 @@
             <input type="text" id="ef-title" data-i18n-ph="expenses.expenseTitle" placeholder="စရိတ် အကြောင်းအရာ">
           </div>
           <div class="field">
-            <select id="ef-category"></select>
+            <select id="ef-category" data-i18n-aria="expenses.category"></select>
           </div>
           <div class="field">
             <input type="number" id="ef-amount" min="0" step="1" inputmode="decimal" data-i18n-ph="expenses.amount" placeholder="ပမာဏ">
           </div>
           <div class="field">
-            <input type="date" id="ef-date">
+            <input type="date" id="ef-date" data-i18n-aria="expenses.date">
           </div>
           <div class="field field-btn">
             <button class="btn primary" id="btn-add-expense" data-i18n="expenses.add" data-icon="plus">ထည့်ရန်</button>
