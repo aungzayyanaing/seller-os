@@ -145,13 +145,52 @@ function seed() {
   return s;
 }
 
+/* A backup is only safe to adopt if every entry has the fields rendering
+   dereferences (order.items, expense.date.slice, product.name, ...).
+   Checking just the four top-level arrays let e.g. products: [null]
+   through: it was saved to localStorage first, then crashed rendering on
+   every load. Reject the whole file instead, leaving current data
+   untouched. Fields the UI already tolerates missing (sku, phone, note,
+   seq, settings) stay optional so older valid backups still import. */
+function isRecord(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+function isStr(v) { return typeof v === "string"; }
+function isNum(v) { return typeof v === "number" && isFinite(v); }
+function isOptStr(v) { return v == null || isStr(v); }
+function isValidState(s) {
+  if (!isRecord(s)) return false;
+  if (!Array.isArray(s.products) || !Array.isArray(s.orders) ||
+      !Array.isArray(s.customers) || !Array.isArray(s.expenses)) return false;
+  if (s.seq != null && (!isRecord(s.seq) || !isNum(s.seq.order) ||
+      !isNum(s.seq.product))) return false;
+  if (s.settings != null && (!isRecord(s.settings) ||
+      !isOptStr(s.settings.lang))) return false;
+  return s.products.every(function (p) {
+    return isRecord(p) && isStr(p.id) && isStr(p.name) && isStr(p.category) &&
+      isNum(p.cost) && isNum(p.price) && isNum(p.stock) && isOptStr(p.sku);
+  }) && s.customers.every(function (c) {
+    return isRecord(c) && isStr(c.id) && isStr(c.name) &&
+      isOptStr(c.phone) && isOptStr(c.note);
+  }) && s.orders.every(function (o) {
+    return isRecord(o) && isStr(o.id) && isStr(o.number) &&
+      isStr(o.customerId) && isStr(o.customerName) && Array.isArray(o.items) &&
+      isNum(o.total) && isStr(o.payment) && isStr(o.status) && isStr(o.date) &&
+      isNum(o.createdAt) && o.items.every(function (it) {
+        return isRecord(it) && isStr(it.productId) && isStr(it.name) &&
+          isNum(it.price) && isNum(it.qty);
+      });
+  }) && s.expenses.every(function (e) {
+    return isRecord(e) && isStr(e.id) && isStr(e.title) && isStr(e.category) &&
+      isNum(e.amount) && isStr(e.date);
+  });
+}
 function load() {
   const raw = lsGet();
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.orders) ||
-        !Array.isArray(parsed.customers) || !Array.isArray(parsed.expenses)) return null;
+    if (!isValidState(parsed)) return null;
+    if (!parsed.seq) parsed.seq = { order: 1001, product: 101 };
+    if (!parsed.settings) parsed.settings = { lang: lang };
     return parsed;
   } catch (e) { return null; }
 }
@@ -818,8 +857,7 @@ function importJSON(file) {
   reader.onload = function () {
     try {
       const parsed = JSON.parse(reader.result);
-      if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.orders) ||
-          !Array.isArray(parsed.customers) || !Array.isArray(parsed.expenses)) {
+      if (!isValidState(parsed)) {
         throw new Error("bad shape");
       }
       state = parsed;
