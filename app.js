@@ -861,6 +861,7 @@ function importJSON(file) {
         throw new Error("bad shape");
       }
       state = parsed;
+      orderLines = []; /* lines referenced the previous state's products */
       if (!state.seq) state.seq = { order: 1001, product: 101 };
       if (!state.settings) state.settings = { lang: lang };
       lang = state.settings.lang || lang;
@@ -876,6 +877,7 @@ function importJSON(file) {
 function resetData() {
   if (!confirm(t("data.resetConfirm", lang))) return;
   state = seed();
+  orderLines = [];
   save();
   renderAll();
   showToast(t("data.resetDone", lang));
@@ -883,6 +885,7 @@ function resetData() {
 function clearDemo() {
   if (!confirm(t("data.clearDemoConfirm", lang))) return;
   state = emptyState();
+  orderLines = [];
   save();
   renderAll();
   showToast(t("data.demoCleared", lang));
