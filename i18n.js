@@ -155,7 +155,7 @@ const I18N = {
     "cat.food": "အစားအသောက်",
     "cat.stationery": "စာရေးကိရိယာ",
     "cat.beauty": "အလှကုန်",
-    "cat.home": "အိမ်သုံးပစ္စည်း"
+    "cat.home": "အိမ်သုံးပစ္စည်း", "cat.other": "အခြား"
   },
   en: {
     appTagline: "Business manager for small sellers",
@@ -309,7 +309,7 @@ const I18N = {
     "cat.food": "Food",
     "cat.stationery": "Stationery",
     "cat.beauty": "Beauty",
-    "cat.home": "Home"
+    "cat.home": "Home", "cat.other": "Other"
   }
 };
 
