@@ -19,7 +19,9 @@ A free, offline-first business manager for small sellers — built for Myanmar s
 
 ## How to use
 
-Open `index.html` directly in any modern browser, or serve the folder:
+To try it without downloading anything, open the [live demo](https://aungzayyanaing.github.io/seller-os/). Data you enter in the live demo is stored in that browser for the demo site; it does not automatically appear in a local copy, or the other way around. To move data between them, use **Data → Export All Data (JSON)** in one copy and **Data → Import Data (JSON)** in the other. Before entering your own shop data, remove the sample records with **Data → Clear Demo Data**.
+
+To run your own copy, open `index.html` directly in any modern browser, or serve the folder:
 
 ```bash
 python3 -m http.server 8000
@@ -41,9 +43,9 @@ Pure static files — zero build step, zero external dependencies, zero CDNs, ze
 
 Fonts use the system stack only (`'Sora','Myanmar Sangam MN','Myanmar MN','Myanmar Text','Noto Sans Myanmar',system-ui,sans-serif`) so Myanmar text shapes correctly on every device.
 
-## Screenshots
+## See it live
 
-Screenshots coming soon — open `index.html` to see the app live.
+There are no screenshots in this repository yet. Open the [live demo](https://aungzayyanaing.github.io/seller-os/) to see the app itself, in Burmese or English, with sample shop data loaded on first run.
 
 ## License
 
