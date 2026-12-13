@@ -890,6 +890,7 @@ function importJSON(file) {
       ensureSeq(state);
       if (!state.settings) state.settings = { lang: lang };
       lang = state.settings.lang || lang;
+       fillStaticSelects();
       save();
       renderAll();
       showToast(t("data.imported", lang));
