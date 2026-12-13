@@ -198,16 +198,23 @@ function ensureSeq(s) {
       if (m) s.seq.product = Math.max(s.seq.product, +m[1] + 1);
    });
 }
+/* Stored data that fails validation (an older schema shape, or partial
+   corruption) must not be silently destroyed: init() falls back to demo
+   seed data and save() overwrites LS_KEY, so keep the original payload
+   under a backup key first, where it can still be recovered by hand. */
+function preserveRawState(raw) {
+  try { window.localStorage.setItem(LS_KEY + "-backup", raw); } catch (e) { /* storage unavailable */ }
+}
 function load() {
   const raw = lsGet();
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
-    if (!isValidState(parsed)) return null;
+    if (!isValidState(parsed)) { preserveRawState(raw); return null; }
     ensureSeq(parsed);
     if (!parsed.settings) parsed.settings = { lang: lang };
     return parsed;
-  } catch (e) { return null; }
+  } catch (e) { preserveRawState(raw); return null; }
 }
 function save() {
   state.settings.lang = lang;
