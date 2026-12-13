@@ -343,6 +343,9 @@ function orderCost(o) {
   // Cost of goods sold for one order, using each product's current cost.
   // Order items store the sale-time price but not the cost, so current cost
   // is the best available figure; deleted products count as 0 cost.
+  // Stock-purchase expenses are excluded from the profit figures below: COGS already charges
+  // that inventory to profit when it sells, so counting both would subtract the
+  // same goods twice. They still appear in the Expenses monthly total.
   return o.items.reduce(function (s, it) {
     const p = productById(it.productId);
     return s + (p ? p.cost : 0) * it.qty;
@@ -363,7 +366,7 @@ function renderDashboard() {
   const monthCogs = activeOrders()
     .filter(function (o) { return o.date.slice(0, 7) === month; })
     .reduce(function (s, o) { return s + orderCost(o); }, 0);
-  const monthExpenses = state.expenses
+  const monthExpenses = state.expenses.filter(function (e) { return e.category !== "stock"; })
     .filter(function (e) { return e.date.slice(0, 7) === month; })
     .reduce(function (s, e) { return s + e.amount; }, 0);
   const pending = state.orders.filter(function (o) { return o.status === "pending"; }).length;
@@ -799,7 +802,7 @@ function renderAnalytics() {
     const dayOrders = activeOrders().filter(function (o) { return o.date === d; });
     const r = dayOrders.reduce(function (s, o) { return s + o.total; }, 0);
     const c = dayOrders.reduce(function (s, o) { return s + orderCost(o); }, 0);
-    const x = state.expenses.filter(function (e) { return e.date === d; })
+    const x = state.expenses.filter(function (e) { return e.category !== "stock" && e.date === d; })
       .reduce(function (s, e) { return s + e.amount; }, 0);
     rev.push(r);
     exp.push(x);
