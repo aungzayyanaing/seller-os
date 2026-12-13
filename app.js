@@ -588,7 +588,7 @@ function setOrderStatus(id, status) {
     renderOrders();
     return;
   }
-  if (status === "cancelled" && o.status !== "cancelled") o.items.forEach(function (it) { const p = productById(it.productId); if (p) p.stock += it.qty; }); o.status = status;
+  if ((status === "cancelled") !== (o.status === "cancelled")) { const delta = status === "cancelled" ? 1 : -1; o.items.forEach(function (it) { const p = productById(it.productId); if (p) p.stock = Math.max(0, p.stock + delta * it.qty); }); } o.status = status;
   save();
   showToast(t("orders.statusChanged", lang));
   renderOrders();
