@@ -497,6 +497,8 @@ function saveProduct(e) {
   if (id) {
     const p = productById(id);
     if (p) { p.name = name; p.category = category; p.cost = cost; p.price = price; p.stock = stock; }
+     // Sync any in-progress order line, which snapshots name/price when added.
+     if (p) orderLines.forEach(function (l) { if (l.productId === p.id) { l.name = p.name; l.price = p.price; } });
   } else {
     state.products.push({
       id: uid("p"), name: name, category: category, cost: cost, price: price,
