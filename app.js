@@ -644,7 +644,7 @@ function renderOrders() {
 function setOrderStatus(id, status) {
   const o = state.orders.find(function (x) { return x.id === id; });
   if (!o) return;
-  if (o.status === "delivered" && status === "cancelled") { renderOrders(); return; } 
+  if (o.status === "delivered" && status !== "delivered") { renderOrders(); return; } // delivered is terminal: regressing to pending/paid would let a later cancel restore stock for goods already handed over 
    if (o.status === "cancelled" && status !== "cancelled") {
     // Restoring a cancelled order would need stock again; keep it simple: disallow.
     renderOrders();
