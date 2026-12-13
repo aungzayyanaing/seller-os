@@ -731,7 +731,7 @@ function saveCustomer(e) {
   if (!name) return;
   if (id) {
     const c = customerById(id);
-    if (c) { c.name = name; c.phone = $("cf-phone").value.trim(); c.note = $("cf-note").value.trim(); }
+    if (c) { c.name = name; c.phone = $("cf-phone").value.trim(); c.note = $("cf-note").value.trim(); state.orders.forEach(function (o) { if (o.customerId === c.id) o.customerName = name; }); }
   } else {
     state.customers.push({ id: uid("c"), name: name, phone: $("cf-phone").value.trim(), note: $("cf-note").value.trim() });
   }
