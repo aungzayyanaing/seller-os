@@ -872,7 +872,7 @@ function exportCSV() {
   const header = "Order No.,Date,Customer,Items,Total (Ks),Payment,Status\n";
   const rows = state.orders.map(function (o) {
     const items = o.items.map(function (it) { return it.name + " x" + it.qty; }).join("; ");
-    function q(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }
+    function q(v) { const s = String(v); const safe = typeof v === "string" && /^\s*[=+\-@]/.test(s) ? "'" + s : s; return '"' + safe.replace(/"/g, '""') + '"'; }
     return [o.number, o.date, o.customerName, items, o.total, t("pay." + o.payment, "en"), o.status]
       .map(q).join(",");
   });
