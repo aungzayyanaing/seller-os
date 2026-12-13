@@ -9,10 +9,10 @@ A free, offline-first business manager for small sellers — built for Myanmar s
 - **Dashboard** — today's revenue, this month's profit, pending orders, low-stock alerts, a 14-day revenue chart, top products, and recent orders.
 - **Products** — search and filter by category, add/edit/delete, auto SKU, cost price, sell price, stock, and profit margin per product.
 - **New Order** — pick an existing customer or add a new one on the spot, add product lines, stock decreases automatically on save, payment by Cash / KBZPay / WavePay / AYA Pay, status Pending / Paid / Delivered.
-- **Orders** — filter by status, change status, view full details, cancel an order to return items to stock.
+- **Orders** — filter by status, change status, view full details, cancel an order to return items to stock (Pending/Paid only; Delivered/Cancelled are final).
 - **Customers** — total spent and order count per customer, search, add/edit/delete.
 - **Expenses** — Rent, Stock purchase, Delivery, Marketing, Other; monthly total at a glance.
-- **Analytics** — profit chart (revenue vs expenses vs profit, last 30 days), top-5 products, sales by category, sales by payment method.
+- **Analytics** — profit chart (revenue vs expenses vs profit, last 30 days), top-5 products, sales by category, sales by payment method. Profit = revenue - cost of goods sold - non-stock expenses.
 - **Data** — export everything as JSON, export orders as CSV, import a JSON backup, reset, or clear the demo data.
 - **Burmese + English** — full interface in Burmese by default, one tap to switch to English.
 - **Demo data** — realistic Myanmar shop data on first run (8 products, 12 orders, 6 customers, 8 expenses) so you can try everything immediately.
