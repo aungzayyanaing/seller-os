@@ -553,6 +553,13 @@ function addLine() {
 }
 function saveOrder() {
   if (!orderLines.length) { showToast(t("order.needProduct", lang), "warn"); return; }
+  /* addLine checks stock when a line is added, but a product can be edited
+     down or deleted before save; re-check so saving cannot oversell it. */
+  const unavailable = orderLines.find(function (ln) {
+    const p = productById(ln.productId);
+    return !p || ln.qty > p.stock;
+  });
+  if (unavailable) { showToast(t("order.outOfStock", lang), "warn"); return; }
   let customerId = $("order-customer").value;
   let customerName = "";
   const newName = $("order-new-name").value.trim();
