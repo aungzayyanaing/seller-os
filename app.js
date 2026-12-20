@@ -800,7 +800,7 @@ function addExpense(e) {
   });
   save();
   $("ef-title").value = "";
-  $("ef-amount").value = "";
+  $("ef-amount").value = ""; $("ef-category").value = "rent"; $("ef-date").value = todayISO();
   renderExpenses();
 }
 function deleteExpense(id) {
