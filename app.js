@@ -162,10 +162,16 @@ function isNum(v) { return typeof v === "number" && isFinite(v); }
 function isId(v) { return typeof v === "string" && /^[A-Za-z0-9_-]+$/.test(v); }
 function isDate(v) { return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v); }
 function isOptStr(v) { return v == null || isStr(v); }
+function hasDuplicateIds(list) {
+  return new Set(list.map(function (x) { return x && x.id; })).size !== list.length;
+}
 function isValidState(s) {
   if (!isRecord(s)) return false;
   if (!Array.isArray(s.products) || !Array.isArray(s.orders) ||
       !Array.isArray(s.customers) || !Array.isArray(s.expenses)) return false;
+  /* Ids are lookup keys for edit/delete/order actions, which assume
+     uniqueness: duplicates would hit the wrong record, or several. */
+  if ([s.products, s.customers, s.orders, s.expenses].some(hasDuplicateIds)) return false;
   if (s.seq != null && (!isRecord(s.seq) || !isNum(s.seq.order) ||
       !isNum(s.seq.product))) return false;
   if (s.settings != null && (!isRecord(s.settings) ||
