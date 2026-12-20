@@ -147,7 +147,7 @@ function drawMultiLineChart(canvas, labels, series, height) {
   });
 }
 
-/* Horizontal bar chart with full labels (no truncation).
+/* Horizontal bar chart; labels truncated only if too long to fit.
    labels: string[], values: number[] */
 function drawBarChart(canvas, labels, values, color, height) {
   const s = setupCanvas(canvas, height || 220);
@@ -162,13 +162,13 @@ function drawBarChart(canvas, labels, values, color, height) {
    const step = Math.max(1, Math.ceil(max / 4));
    const axisMax = step * 4;
 
-  // Left gutter sized to the longest label so full names always fit.
+  // Left gutter sized to the longest label, capped at 45% of the width.
   ctx.font = "11px system-ui, sans-serif";
   let labelW = 0;
   labels.forEach(function (lb) {
     labelW = Math.max(labelW, ctx.measureText(lb).width);
   });
-  const pad = { l: Math.ceil(labelW) + 12, r: 34, t: 12, b: 14 };
+  labelW = Math.min(labelW, s.w * 0.45); const pad = { l: Math.ceil(labelW) + 12, r: 34, t: 12, b: 14 };
   const plotW = s.w - pad.l - pad.r;
   const plotH = s.h - pad.t - pad.b;
 
@@ -201,7 +201,7 @@ function drawBarChart(canvas, labels, values, color, height) {
     ctx.fillText(fmtCompact(values[i]), pad.l + bw + 6, by + barH / 2 + 4);
     ctx.fillStyle = CHART_COLORS.text;
     ctx.textAlign = "right";
-    ctx.fillText(lb, pad.l - 8, by + barH / 2 + 4);
+    let text = lb; if (ctx.measureText(text).width > labelW) { text = text.slice(0, 80); while (text.length && ctx.measureText(text + "…").width > labelW) text = text.slice(0, -1); text += "…"; } ctx.fillText(text, pad.l - 8, by + barH / 2 + 4);
   });
 }
 
