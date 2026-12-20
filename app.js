@@ -1026,7 +1026,7 @@ function bindEvents() {
     }
   });
   $("btn-save-order").addEventListener("click", saveOrder);
-  $("btn-clear-order").addEventListener("click", function () { $("order-customer").value = ""; $("order-product").value = "";
+  $("btn-clear-order").addEventListener("click", function () { $("order-customer").value = ""; $("order-product").value = ""; $("order-qty").value = "1"; $("order-payment").value = PAYMENTS[0]; $("order-status").value = STATUSES[0];
     orderLines = [];
     $("order-new-name").value = "";
     $("order-new-phone").value = "";
