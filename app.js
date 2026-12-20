@@ -172,21 +172,21 @@ function isValidState(s) {
       !isOptStr(s.settings.lang))) return false;
   return s.products.every(function (p) {
     return isRecord(p) && isId(p.id) && isStr(p.name) && isStr(p.category) &&
-      isNum(p.cost) && isNum(p.price) && isNum(p.stock) && isOptStr(p.sku);
+      isNum(p.cost) && p.cost >= 0 && isNum(p.price) && p.price >= 0 && isNum(p.stock) && p.stock >= 0 && isOptStr(p.sku);
   }) && s.customers.every(function (c) {
     return isRecord(c) && isId(c.id) && isStr(c.name) &&
       isOptStr(c.phone) && isOptStr(c.note);
   }) && s.orders.every(function (o) {
     return isRecord(o) && isId(o.id) && isStr(o.number) &&
-      isStr(o.customerId) && isStr(o.customerName) && Array.isArray(o.items) &&
-      isNum(o.total) && isStr(o.payment) && STATUSES.includes(o.status) && isDate(o.date) &&
+      isStr(o.customerId) && isStr(o.customerName) && Array.isArray(o.items) && o.items.length > 0 &&
+      isNum(o.total) && o.total >= 0 && isStr(o.payment) && STATUSES.includes(o.status) && isDate(o.date) &&
       isNum(o.createdAt) && o.items.every(function (it) {
         return isRecord(it) && isStr(it.productId) && isStr(it.name) &&
-          isNum(it.price) && isNum(it.qty) && (it.cost === undefined || (isNum(it.cost) && it.cost >= 0));
+          isNum(it.price) && it.price >= 0 && isNum(it.qty) && it.qty > 0 && (it.cost === undefined || (isNum(it.cost) && it.cost >= 0));
       });
   }) && s.expenses.every(function (e) {
     return isRecord(e) && isId(e.id) && isStr(e.title) && isStr(e.category) &&
-      isNum(e.amount) && isDate(e.date);
+      isNum(e.amount) && e.amount > 0 && isDate(e.date);
   });
 }
 /* Older data may lack seq (or lag behind it): derive the next order /
