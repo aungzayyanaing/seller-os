@@ -188,8 +188,7 @@ function isValidState(s) {
       isNum(o.total) && o.total >= 0 && PAYMENTS.includes(o.payment) && STATUSES.includes(o.status) && isDate(o.date) &&
       isNum(o.createdAt) && o.items.every(function (it) {
         return isRecord(it) && isStr(it.productId) && isStr(it.name) &&
-          isNum(it.price) && it.price >= 0 && isNum(it.qty) && it.qty > 0 && (it.cost === undefined || (isNum(it.cost) && it.cost >= 0));
-      });
+          isNum(it.price) && it.price >= 0 && isNum(it.qty) && it.qty > 0 && (it.cost === undefined || (isNum(it.cost) && it.cost >= 0)); }) && o.total === o.items.reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
   }) && s.expenses.every(function (e) {
     return isRecord(e) && isId(e.id) && isStr(e.title) && EXPENSE_CATEGORIES.includes(e.category) &&
       isNum(e.amount) && e.amount > 0 && isDate(e.date);
