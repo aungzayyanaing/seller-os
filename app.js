@@ -21,8 +21,9 @@ function lsSet(v) {
 }
 
 /* ---------- helpers ---------- */
+let uidCounter = 0;
 function uid(prefix) {
-  return prefix + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 10000).toString(36);
+  return prefix + "-" + Date.now().toString(36) + "-" + (++uidCounter).toString(36) + "-" + Math.floor(Math.random() * 10000).toString(36);
 }
 function fmt(n) {
   return Number(n || 0).toLocaleString("en-US") + " Ks";
