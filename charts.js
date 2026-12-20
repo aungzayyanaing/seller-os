@@ -157,6 +157,10 @@ function drawBarChart(canvas, labels, values, color, height) {
   let max = 0;
   values.forEach(function (v) { if (v > max) max = v; });
   if (max === 0) max = 1;
+   // Whole-unit axis steps: quarter ticks of a small max (e.g. 3 sold)
+   // would otherwise round to duplicate labels (0, 1, 2, 2, 3).
+   const step = Math.max(1, Math.ceil(max / 4));
+   const axisMax = step * 4;
 
   // Left gutter sized to the longest label so full names always fit.
   ctx.font = "11px system-ui, sans-serif";
@@ -175,7 +179,7 @@ function drawBarChart(canvas, labels, values, color, height) {
 
   // Vertical gridlines + x labels (5 steps)
   for (let g = 0; g <= 4; g++) {
-    const val = (max * g) / 4;
+    const val = step * g;
     const gx = pad.l + (plotW * g) / 4;
     ctx.beginPath();
     ctx.moveTo(gx, pad.t);
@@ -188,7 +192,7 @@ function drawBarChart(canvas, labels, values, color, height) {
   const slot = plotH / labels.length;
   const barH = Math.min(26, slot * 0.55);
   labels.forEach(function (lb, i) {
-    const bw = (plotW * values[i]) / max;
+    const bw = (plotW * values[i]) / axisMax;
     const by = pad.t + slot * i + (slot - barH) / 2;
     ctx.fillStyle = color || CHART_COLORS.gold;
     ctx.fillRect(pad.l, by, bw, barH);
