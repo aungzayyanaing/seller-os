@@ -528,7 +528,7 @@ function saveProduct(e) {
 }
 function deleteProduct(id) {
   if (!confirm(t("products.deleteConfirm", lang))) return;
-  state.products = state.products.filter(function (p) { return p.id !== id; });
+  state.products = state.products.filter(function (p) { return p.id !== id; }); orderLines = orderLines.filter(function (l) { return l.productId !== id; });
   save();
   renderProducts();
 }
