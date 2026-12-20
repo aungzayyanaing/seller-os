@@ -1124,3 +1124,30 @@ function init() {
 }
 
 document.addEventListener("DOMContentLoaded", init);
+// Another tab writes the whole state to the same localStorage key.
+  // Adopt its write here; otherwise this tab keeps stale state and its
+  // next save silently overwrites (loses) the other tab's records.
+  window.addEventListener("storage", function (e) {
+    if (e.key !== LS_KEY || !e.newValue) return;
+    let next;
+    try { next = JSON.parse(e.newValue); } catch (err) { return; }
+    if (!isValidState(next)) return;
+    state = next;
+    ensureSeq(state);
+    if (!state.settings) state.settings = { lang: lang };
+    lang = state.settings.lang || lang;
+    // Refresh in-progress order lines from the adopted state, dropping
+    // products that no longer exist there.
+    orderLines = orderLines.filter(function (ln) {
+      const p = productById(ln.productId);
+      if (!p) return false;
+      ln.name = p.name;
+      ln.price = p.price;
+      ln.cost = p.cost;
+      return true;
+    });
+    fillStaticSelects();
+    renderAll();
+  });
+
+  
