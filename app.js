@@ -1054,6 +1054,8 @@ function bindEvents() {
 
   // Expenses
   $("btn-add-expense").addEventListener("click", addExpense);
+   // Expense fields are not in a form, so Enter must add the expense too.
+   ["ef-title", "ef-amount"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") addExpense(e); }); });
   $("expenses-table-body").addEventListener("click", function (e) {
     const db = e.target.closest("[data-delete-expense]");
     if (db) deleteExpense(db.getAttribute("data-delete-expense"));
