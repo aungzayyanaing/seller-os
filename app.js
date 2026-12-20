@@ -407,15 +407,18 @@ function renderDashboard() {
   drawMultiLineChart($("chart-revenue"), days, [{ label: t("analytics.revenue", lang), values: rev, color: CHART_COLORS.gold }]);
 
   // Top products by revenue
-  const byProduct = {};
+  const byProduct = new Map();
   activeOrders().forEach(function (o) {
     o.items.forEach(function (it) {
-      byProduct[it.name] = (byProduct[it.name] || 0) + it.price * it.qty;
+      const entry = byProduct.get(it.productId) || { name: it.name, total: 0 };     
+       entry.name = (productById(it.productId) || {}).name || it.name;      
+         entry.total += it.price * it.qty;    
+       byProduct.set(it.productId, entry);
     });
   });
-  const top = Object.keys(byProduct).map(function (n) { return { name: n, total: byProduct[n] }; })
+  const top = Array.from(byProduct.values())
     .sort(function (a, b) { return b.total - a.total; }).slice(0, 5);
-  const topEl = $("top-products-list");
+     const topEl = $("top-products-list");
   if (!top.length) {
     topEl.innerHTML = '<p class="empty">' + icon("star") + esc(t("dashboard.noTopProducts", lang)) + "</p>";
   } else {
@@ -831,13 +834,16 @@ function renderAnalytics() {
   ], 240);
 
   // Top 5 products by qty sold
-  const byQty = {};
+  const byQty = new Map();
   activeOrders().forEach(function (o) {
     o.items.forEach(function (it) {
-      byQty[it.name] = (byQty[it.name] || 0) + it.qty;
+             const entry = byQty.get(it.productId) || { name: it.name, qty: 0 };
+      entry.name = (productById(it.productId) || {}).name || it.name; 
+       entry.qty += it.qty;
+      byQty.set(it.productId, entry);
     });
   });
-  const top = Object.keys(byQty).map(function (n) { return { name: n, qty: byQty[n] }; })
+  const top = Array.from(byQty.values())
     .sort(function (a, b) { return b.qty - a.qty; }).slice(0, 5);
   drawBarChart($("chart-top-products"), top.map(function (r) { return r.name; }), top.map(function (r) { return r.qty; }), CHART_COLORS.gold, 220);
 
