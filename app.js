@@ -890,7 +890,7 @@ function exportCSV() {
     return [o.number, o.date, o.customerName, items, o.total, t("pay." + o.payment, "en"), o.status]
       .map(q).join(",");
   });
-  downloadFile("seller-os-orders-" + todayISO() + ".csv", header + rows.join("\n"), "text/csv");
+  downloadFile("seller-os-orders-" + todayISO() + ".csv", "\uFEFF" + header + rows.join("\n"), "text/csv"); /* UTF-8 BOM: without it Excel on Windows reads the CSV as ANSI and garbles Burmese names. */
   $("data-status").textContent = t("data.exportCsv", lang) + " — OK";
 }
 function importJSON(file) {
