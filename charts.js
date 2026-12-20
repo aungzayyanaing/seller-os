@@ -228,14 +228,14 @@ function drawDonut(container, segments, centerLabel, emptyLabel) {
       '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 100 100)"/>';
     offset += len;
   });
-  // Round percentages, then give the largest slice the rounding remainder
-  // so the legend always totals exactly 100%.
-  const pcts = segments.map(function (sg) { return Math.round((sg.value / total) * 100); });
-  const pctSum = pcts.reduce(function (a, b) { return a + b; }, 0);
-  if (pcts.length && pctSum !== 100) {
-    let bi = 0;
-    segments.forEach(function (sg, i) { if (sg.value > segments[bi].value) bi = i; });
-    pcts[bi] += 100 - pctSum;
+  // Round percentages by largest remainder so the legend totals exactly
+  // 100% without dumping the whole rounding error on the largest slice.
+  const exact = segments.map(function (sg) { return (sg.value / total) * 100; });
+  const pcts = exact.map(function (p) { return Math.floor(p); });
+  const leftover = 100 - pcts.reduce(function (a, b) { return a + b; }, 0);
+    if (leftover > 0) {
+    exact.map(function (p, i) { return { i: i, frac: p - Math.floor(p) }; })
+    .sort(function (a, b) { return b.frac - a.frac || a.i - b.i; }).slice(0, leftover).forEach(function (o) { pcts[o.i]++; });
   }
   let legend = "";
   segments.forEach(function (sg, i) {
