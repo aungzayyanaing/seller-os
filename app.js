@@ -160,7 +160,7 @@ function isRecord(v) { return !!v && typeof v === "object" && !Array.isArray(v);
 function isStr(v) { return typeof v === "string"; }
 function isNum(v) { return typeof v === "number" && isFinite(v); }
 function isId(v) { return typeof v === "string" && /^[A-Za-z0-9_-]+$/.test(v); }
-function isDate(v) { return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v); }
+function isDate(v) { const m = typeof v === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m) return false; const y = +m[1], mo = +m[2], d = +m[3]; const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; return mo >= 1 && mo <= 12 && d >= 1 && d <= days[mo - 1]; }
 function isOptStr(v) { return v == null || isStr(v); }
 function hasDuplicateIds(list) {
   return new Set(list.map(function (x) { return x && x.id; })).size !== list.length;
