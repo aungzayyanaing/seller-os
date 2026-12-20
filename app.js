@@ -151,10 +151,16 @@ function seed() {
    through: it was saved to localStorage first, then crashed rendering on
    every load. Reject the whole file instead, leaving current data
    untouched. Fields the UI already tolerates missing (sku, phone, note,
-   seq, settings) stay optional so older valid backups still import. */
+   seq, settings) stay optional so older valid backups still import.
+     Ids, status and dates must also match the shapes the app generates:
+     rendering interpolates them unescaped into data-* attributes, a
+     badge class and fmtDate output, so a crafted backup could otherwise
+     inject markup into the page on import. */
 function isRecord(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 function isStr(v) { return typeof v === "string"; }
 function isNum(v) { return typeof v === "number" && isFinite(v); }
+function isId(v) { return typeof v === "string" && /^[A-Za-z0-9_-]+$/.test(v); }
+function isDate(v) { return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v); }
 function isOptStr(v) { return v == null || isStr(v); }
 function isValidState(s) {
   if (!isRecord(s)) return false;
@@ -165,22 +171,22 @@ function isValidState(s) {
   if (s.settings != null && (!isRecord(s.settings) ||
       !isOptStr(s.settings.lang))) return false;
   return s.products.every(function (p) {
-    return isRecord(p) && isStr(p.id) && isStr(p.name) && isStr(p.category) &&
+    return isRecord(p) && isId(p.id) && isStr(p.name) && isStr(p.category) &&
       isNum(p.cost) && isNum(p.price) && isNum(p.stock) && isOptStr(p.sku);
   }) && s.customers.every(function (c) {
-    return isRecord(c) && isStr(c.id) && isStr(c.name) &&
+    return isRecord(c) && isId(c.id) && isStr(c.name) &&
       isOptStr(c.phone) && isOptStr(c.note);
   }) && s.orders.every(function (o) {
-    return isRecord(o) && isStr(o.id) && isStr(o.number) &&
+    return isRecord(o) && isId(o.id) && isStr(o.number) &&
       isStr(o.customerId) && isStr(o.customerName) && Array.isArray(o.items) &&
-      isNum(o.total) && isStr(o.payment) && isStr(o.status) && isStr(o.date) &&
+      isNum(o.total) && isStr(o.payment) && STATUSES.includes(o.status) && isDate(o.date) &&
       isNum(o.createdAt) && o.items.every(function (it) {
         return isRecord(it) && isStr(it.productId) && isStr(it.name) &&
           isNum(it.price) && isNum(it.qty);
       });
   }) && s.expenses.every(function (e) {
-    return isRecord(e) && isStr(e.id) && isStr(e.title) && isStr(e.category) &&
-      isNum(e.amount) && isStr(e.date);
+    return isRecord(e) && isId(e.id) && isStr(e.title) && isStr(e.category) &&
+      isNum(e.amount) && isDate(e.date);
   });
 }
 /* Older data may lack seq (or lag behind it): derive the next order /
