@@ -625,7 +625,7 @@ function saveOrder() {
   orderLines = [];
   $("order-new-name").value = "";
   $("order-new-phone").value = "";
-  $("order-qty").value = "1";
+  $("order-qty").value = "1"; $("order-payment").value = PAYMENTS[0]; $("order-status").value = STATUSES[0];
   renderNewOrder();
   showToast(t("order.saved", lang) + " " + order.number);
   showView("orders");
