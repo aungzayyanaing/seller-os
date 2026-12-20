@@ -158,7 +158,7 @@ function seed() {
      inject markup into the page on import. */
 function isRecord(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 function isStr(v) { return typeof v === "string"; }
-function isNum(v) { return typeof v === "number" && isFinite(v); }
+function isNum(v) { return typeof v === "number" && isFinite(v); } function isInt(v) { return Number.isInteger(v); }
 function isId(v) { return typeof v === "string" && /^[A-Za-z0-9_-]+$/.test(v); }
 function isDate(v) { const m = typeof v === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m) return false; const y = +m[1], mo = +m[2], d = +m[3]; const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; return mo >= 1 && mo <= 12 && d >= 1 && d <= days[mo - 1]; }
 function isOptStr(v) { return v == null || isStr(v); }
@@ -178,20 +178,20 @@ function isValidState(s) {
       !isOptStr(s.settings.lang))) return false;
   return s.products.every(function (p) {
     return isRecord(p) && isId(p.id) && isStr(p.name) && CATEGORIES.includes(p.category) &&
-      isNum(p.cost) && p.cost >= 0 && isNum(p.price) && p.price >= 0 && isNum(p.stock) && p.stock >= 0 && isOptStr(p.sku);
+      isInt(p.cost) && p.cost >= 0 && isInt(p.price) && p.price >= 0 && isInt(p.stock) && p.stock >= 0 && isOptStr(p.sku);
   }) && s.customers.every(function (c) {
     return isRecord(c) && isId(c.id) && isStr(c.name) &&
       isOptStr(c.phone) && isOptStr(c.note);
   }) && s.orders.every(function (o) {
     return isRecord(o) && isId(o.id) && isStr(o.number) &&
       isStr(o.customerId) && isStr(o.customerName) && Array.isArray(o.items) && o.items.length > 0 &&
-      isNum(o.total) && o.total >= 0 && PAYMENTS.includes(o.payment) && STATUSES.includes(o.status) && isDate(o.date) &&
+      isInt(o.total) && o.total >= 0 && PAYMENTS.includes(o.payment) && STATUSES.includes(o.status) && isDate(o.date) &&
       isNum(o.createdAt) && o.items.every(function (it) {
         return isRecord(it) && isStr(it.productId) && isStr(it.name) &&
-          isNum(it.price) && it.price >= 0 && isNum(it.qty) && it.qty > 0 && (it.cost === undefined || (isNum(it.cost) && it.cost >= 0)); }) && o.total === o.items.reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
+          isInt(it.price) && it.price >= 0 && isInt(it.qty) && it.qty > 0 && (it.cost === undefined || (isInt(it.cost) && it.cost >= 0)); }) && o.total === o.items.reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
   }) && s.expenses.every(function (e) {
     return isRecord(e) && isId(e.id) && isStr(e.title) && EXPENSE_CATEGORIES.includes(e.category) &&
-      isNum(e.amount) && e.amount > 0 && isDate(e.date);
+      isInt(e.amount) && e.amount > 0 && isDate(e.date);
   });
 }
 /* Older data may lack seq (or lag behind it): derive the next order /
