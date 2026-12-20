@@ -708,7 +708,7 @@ function viewOrder(id) {
 function renderCustomers() {
   const q = $("customer-search").value.trim().toLowerCase();
   const rows = state.customers.filter(function (c) {
-    return !q || c.name.toLowerCase().indexOf(q) !== -1 || (c.phone || "").indexOf(q) !== -1;
+    return !q || c.name.toLowerCase().indexOf(q) !== -1 || (c.phone || "").indexOf(q) !== -1 || (!!q.replace(/\D/g, "") && (c.phone || "").replace(/\D/g, "").indexOf(q.replace(/\D/g, "")) !== -1);
   });
   const body = $("customers-table-body");
   if (!rows.length) {
