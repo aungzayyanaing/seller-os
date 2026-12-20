@@ -107,7 +107,7 @@ function seed() {
   function mkOrder(daysAgo, customerName, lines, payment, status) {
     const items = lines.map(function (ln) {
       const p = P[ln[0]];
-      return { productId: p.id, name: p.name, price: p.price, qty: ln[1] };
+      return { productId: p.id, name: p.name, price: p.price, cost: p.cost, qty: ln[1] };
     });
     const total = items.reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
     s.orders.push({
@@ -182,7 +182,7 @@ function isValidState(s) {
       isNum(o.total) && isStr(o.payment) && STATUSES.includes(o.status) && isDate(o.date) &&
       isNum(o.createdAt) && o.items.every(function (it) {
         return isRecord(it) && isStr(it.productId) && isStr(it.name) &&
-          isNum(it.price) && isNum(it.qty);
+          isNum(it.price) && isNum(it.qty) && (it.cost === undefined || (isNum(it.cost) && it.cost >= 0));
       });
   }) && s.expenses.every(function (e) {
     return isRecord(e) && isId(e.id) && isStr(e.title) && isStr(e.category) &&
@@ -353,15 +353,15 @@ function productById(id) { return state.products.find(function (p) { return p.id
 function customerById(id) { return state.customers.find(function (c) { return c.id === id; }); }
 function activeOrders() { return state.orders.filter(function (o) { return o.status !== "cancelled"; }); }
 function orderCost(o) {
-  // Cost of goods sold for one order, using each product's current cost.
-  // Order items store the sale-time price but not the cost, so current cost
-  // is the best available figure; deleted products count as 0 cost.
+  // Cost of goods sold for one order, using the cost snapshotted on each
+  // item at sale time, so later cost edits or product deletion cannot
+  // rewrite past profit. Legacy items fall back to the current cost (0 if deleted).
   // Stock-purchase expenses are excluded from the profit figures below: COGS already charges
   // that inventory to profit when it sells, so counting both would subtract the
   // same goods twice. They still appear in the Expenses monthly total.
   return o.items.reduce(function (s, it) {
     const p = productById(it.productId);
-    return s + (p ? p.cost : 0) * it.qty;
+    return s + (isNum(it.cost) ? it.cost : p ? p.cost : 0) * it.qty;
   }, 0);
 }
 function monthPrefix() { return todayISO().slice(0, 7); }
@@ -581,7 +581,7 @@ function addLine() {
     return;
   }
   if (existing) existing.qty += qty;
-  else orderLines.push({ productId: pid, name: p.name, price: p.price, qty: qty });
+  else orderLines.push({ productId: pid, name: p.name, price: p.price, cost: p.cost, qty: qty });
   renderLines();
 }
 function saveOrder() {
@@ -612,7 +612,7 @@ function saveOrder() {
   const order = {
     id: uid("o"), number: "SO-" + (state.seq.order++), customerId: customerId,
     customerName: customerName,
-    items: orderLines.map(function (ln) { return { productId: ln.productId, name: ln.name, price: ln.price, qty: ln.qty }; }),
+    items: orderLines.map(function (ln) { return { productId: ln.productId, name: ln.name, price: ln.price, cost: ln.cost, qty: ln.qty }; }),
     total: total, payment: $("order-payment").value, status: $("order-status").value,
     date: todayISO(), createdAt: Date.now()
   };
