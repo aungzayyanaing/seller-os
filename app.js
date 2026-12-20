@@ -585,6 +585,8 @@ function addLine() {
   }
   if (existing) existing.qty += qty;
   else orderLines.push({ productId: pid, name: p.name, price: p.price, cost: p.cost, qty: qty });
+$("order-qty").value = "1";
+$("order-product").focus();
   renderLines();
 }
 function saveOrder() {
@@ -1013,6 +1015,9 @@ function bindEvents() {
 
   // New order
   $("btn-add-line").addEventListener("click", addLine);
+  // Order quantity is not inside a form, so Enter must add the line too.
+  $("order-qty").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addLine(); } });
+   
   $("order-lines-body").addEventListener("click", function (e) {
     const rb = e.target.closest("[data-remove-line]");
     if (rb) {
