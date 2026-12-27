@@ -952,8 +952,23 @@ function clearDemo() {
 }
 
 /* ---------- modals ---------- */
-function openModal(id) { $(id).classList.add("open"); }
-function closeModal(id) { $(id).classList.remove("open"); }
+let modalReturnFocus = null;
+function modalFocusables(ov) {
+  return Array.from(ov.querySelectorAll("button, input, select, textarea, a[href]")).filter(function (el) {
+    return !el.disabled && el.type !== "hidden" && el.offsetParent !== null;
+  });
+}
+function openModal(id) {
+  modalReturnFocus = document.activeElement;
+  $(id).classList.add("open");
+  const first = modalFocusables($(id))[0];
+  if (first) first.focus();
+}
+function closeModal(id) {
+  $(id).classList.remove("open");
+  if (modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus();
+  modalReturnFocus = null;
+}
 
 /* ---------- init ---------- */
 /* Rebuilding a <select>'s options resets its selection in the browser, so
@@ -1093,12 +1108,22 @@ function bindEvents() {
   });
   document.querySelectorAll(".modal-overlay").forEach(function (ov) {
     ov.addEventListener("click", function (e) {
-      if (e.target === ov) ov.classList.remove("open");
+      if (e.target === ov) closeModal(ov.id);
     });
   });
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") {
+      const ov = document.querySelector(".modal-overlay.open");
+      if (ov) {
+        const focusables = modalFocusables(ov);
+        if (!focusables.length) { e.preventDefault(); return; }
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !ov.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (document.activeElement === last || !ov.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+      }
+    }
     if (e.key === "Escape") {
-      document.querySelectorAll(".modal-overlay.open").forEach(function (ov) { ov.classList.remove("open"); });
+      document.querySelectorAll(".modal-overlay.open").forEach(function (ov) { closeModal(ov.id); });
       document.querySelector(".sidebar").classList.remove("open");
       $("scrim").classList.remove("show");
       $("menuToggle").setAttribute("aria-expanded", "false");
