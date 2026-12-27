@@ -927,7 +927,7 @@ function importJSON(file) {
       if (!isValidState(parsed)) {
         throw new Error("bad shape");
       }
-      state = parsed;
+      /* Import replaces all current data, like reset/clear-demo, so confirm first: picking the wrong backup file otherwise destroys it with no way back. */      if (!confirm(t("data.importConfirm", lang))) return;      state = parsed;
       orderLines = []; /* lines referenced the previous state's products */
       ensureSeq(state);
       if (!state.settings) state.settings = { lang: lang };
