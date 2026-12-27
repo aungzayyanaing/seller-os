@@ -792,7 +792,7 @@ function renderExpenses() {
     .filter(function (e) { return e.date.slice(0, 7) === month; })
     .reduce(function (s, e) { return s + e.amount; }, 0);
   $("expense-month-total").textContent = fmt(total);
-  const rows = state.expenses.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+  const rows = state.expenses.slice().reverse().sort(function (a, b) { return b.date.localeCompare(a.date); });
   const body = $("expenses-table-body");
   if (!rows.length) {
     body.innerHTML = '<tr><td colspan="5" class="empty-cell">' + icon("trending-down") + esc(t("expenses.noExpenses", lang)) + "</td></tr>";
