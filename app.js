@@ -811,7 +811,8 @@ function addExpense(e) {
   e.preventDefault();
   const title = $("ef-title").value.trim();
   const amount = nonNegIntInput("ef-amount");
-  if (!title || !amount) { showToast(t("expenses.invalid", lang), "warn"); return; }
+  /* Date inputs accept years outside 0000-9999 (e.g. 10000), which isDate rejects on reload, invalidating all saved state. */   
+     if (!title || !amount || !isDate($("ef-date").value || todayISO())) { showToast(t("expenses.invalid", lang), "warn"); return; }
   state.expenses.push({
     id: uid("x"), title: title, category: $("ef-category").value,
     amount: amount, date: $("ef-date").value || todayISO()
