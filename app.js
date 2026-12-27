@@ -623,7 +623,7 @@ function saveOrder() {
   if (unavailable) { showToast(t("order.outOfStock", lang), "warn"); return; }
   let customerId = $("order-customer").value;
   let customerName = "";
-  if (!Number.isSafeInteger(total)) { showToast(t("invalid_amount", lang), "warn"); return; } const newName = $("order-new-name").value.trim();
+  if (!Number.isSafeInteger(orderLines.reduce(function (s, ln) { return s + ln.price * ln.qty; }, 0))) { showToast(t("products.invalidNumbers", lang), "warn"); return; } const newName = $("order-new-name").value.trim();
   if (customerId) {
     const c = customerById(customerId);
     customerName = c ? c.name : "";
