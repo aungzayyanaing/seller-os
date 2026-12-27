@@ -521,13 +521,13 @@ function openProductModal(id) {
 function saveProduct(e) {
   e.preventDefault();
   const id = $("pf-id").value;
-  const name = $("pf-name").value.trim();
+  const name = $("pf-name").value.trim();  if (!name) { showToast(t("common.nameRequired", lang), "warn"); $("pf-name").focus(); return; }
   const category = $("pf-category").value;
   const cost = nonNegIntInput("pf-cost");
   const price = nonNegIntInput("pf-price");
   const stock = nonNegIntInput("pf-stock");
   if (cost === null || price === null || stock === null) { showToast(t("products.invalidNumbers", lang), "warn"); return; }
-  if (!name) return;
+  
   if (id) {
     const p = productById(id);
     if (p) { p.name = name; p.category = category; p.cost = cost; p.price = price; p.stock = stock; }
@@ -766,8 +766,8 @@ function openCustomerModal(id) {
 function saveCustomer(e) {
   e.preventDefault();
   const id = $("cf-id").value;
-  const name = $("cf-name").value.trim();
-  if (!name) return;
+  const name = $("cf-name").value.trim(); if (!name) { showToast(t("common.nameRequired", lang), "warn"); $("cf-name").focus(); return; }
+  
   if (id) {
     const c = customerById(id);
     if (c) { c.name = name; c.phone = $("cf-phone").value.trim(); c.note = $("cf-note").value.trim(); state.orders.forEach(function (o) { if (o.customerId === c.id) o.customerName = name; }); }
