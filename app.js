@@ -115,7 +115,7 @@ function seed() {
   function mkOrder(daysAgo, customerName, lines, payment, status) {
     const items = lines.map(function (ln) {
       const p = P[ln[0]];
-      return { productId: p.id, name: p.name, price: p.price, cost: p.cost, qty: ln[1] };
+      return { productId: p.id, name: p.name, category: p.category, price: p.price, cost: p.cost, qty: ln[1] };
     });
     const total = items.reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
     s.orders.push({
@@ -200,7 +200,7 @@ function isValidState(s) {
       isInt(o.total) && o.total >= 0 && PAYMENTS.includes(o.payment) && STATUSES.includes(o.status) && isDate(o.date) &&
       isNum(o.createdAt) && o.items.every(function (it) {
         return isRecord(it) && isStr(it.productId) && isStr(it.name) &&
-          isInt(it.price) && it.price >= 0 && isInt(it.qty) && it.qty > 0 && (it.cost === undefined || (isInt(it.cost) && it.cost >= 0)); }) && o.total === o.items.reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
+          isInt(it.price) && it.price >= 0 && isInt(it.qty) && it.qty > 0 && (it.cost === undefined || (isInt(it.cost) && it.cost >= 0)) && (it.category === undefined || CATEGORIES.includes(it.category)); }) && o.total === o.items.reduce(function (sum, it) { return sum + it.price * it.qty; }, 0);
   }) && s.expenses.every(function (e) {
     return isRecord(e) && isId(e.id) && isStr(e.title) && EXPENSE_CATEGORIES.includes(e.category) &&
       isInt(e.amount) && e.amount > 0 && isDate(e.date);
@@ -635,7 +635,7 @@ function saveOrder() {
   const order = {
     id: uid("o"), number: "SO-" + (state.seq.order++), customerId: customerId,
     customerName: customerName,
-    items: orderLines.map(function (ln) { return { productId: ln.productId, name: ln.name, price: ln.price, cost: ln.cost, qty: ln.qty }; }),
+    items: orderLines.map(function (ln) { return { productId: ln.productId, name: ln.name, category: (productById(ln.productId) || {}).category || "other", price: ln.price, cost: ln.cost, qty: ln.qty }; }),
     total: total, payment: $("order-payment").value, status: $("order-status").value,
     date: todayISO(), createdAt: Date.now()
   };
@@ -873,7 +873,7 @@ function renderAnalytics() {
   activeOrders().forEach(function (o) {
     o.items.forEach(function (it) {
       const p = productById(it.productId);
-      const cat = p ? p.category : "other";
+      /* Category is snapshotted on the item at sale time (like price/cost), so recategorizing or deleting the product cannot rewrite past sales; legacy items fall back to the product's current category. */       const cat = CATEGORIES.includes(it.category) ? it.category : p ? p.category : "other";
       byCat[cat] = (byCat[cat] || 0) + it.price * it.qty;
     });
   });
