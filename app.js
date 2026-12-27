@@ -1203,6 +1203,3 @@ window.addEventListener("hashchange", function () {
 });
 
   
-/* A failed write leaves the newest state only in memory; prefer it over the older copy still in localStorage. */
-if (memoryStore !== 
-
