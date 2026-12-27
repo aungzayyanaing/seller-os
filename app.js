@@ -173,7 +173,11 @@ function isValidState(s) {
   /* Ids are lookup keys for edit/delete/order actions, which assume
      uniqueness: duplicates would hit the wrong record, or several. */
   if ([s.products, s.customers, s.orders, s.expenses].some(hasDuplicateIds)) return false;
+   if (hasDuplicateIds(s.orders.map(function (o) { return { id: o && o.number }; }))) return false;
+   const skus = s.products.filter(function (p) { return p && p.sku; });
+   if (hasDuplicateIds(skus.map(function (p) { return { id: p.sku }; }))) return false;
   if (s.seq != null && (!isRecord(s.seq) || !isNum(s.seq.order) ||
+                       
       !isNum(s.seq.product))) return false;
   if (s.settings != null && (!isRecord(s.settings) ||
       !isOptStr(s.settings.lang))) return false;
