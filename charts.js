@@ -29,7 +29,7 @@ function setupCanvas(canvas, height) {
 
 function fmtCompact(n) {
   if (Math.abs(n) >= 999500) return (n / 1000000).toFixed(1) + "M";
-  if (Math.abs(n) >= 1000) return Math.round(n / 1000) + "k";
+  if (Math.abs(n) >= 1000) return Math.sign(n) * Math.round(Math.abs(n) / 1000) + "k";
   return String(Math.round(n));
 }
 
