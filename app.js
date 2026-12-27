@@ -5,7 +5,7 @@
 const LS_KEY = "seller-os-v1";
 const LOW_STOCK_AT = 5;
 
-const CATEGORIES = ["electronics", "accessories", "clothing", "food", "stationery", "beauty", "home"];
+const CATEGORIES = ["electronics", "accessories", "clothing", "food", "stationery", "beauty", "home", "other"];
 const EXPENSE_CATEGORIES = ["rent", "stock", "delivery", "marketing", "other"];
 const PAYMENTS = ["cash", "kbz", "wave", "aya"];
 const STATUSES = ["pending", "paid", "delivered", "cancelled"];
