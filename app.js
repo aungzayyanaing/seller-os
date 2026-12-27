@@ -53,6 +53,13 @@ function esc(str) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function $(id) { return document.getElementById(id); }
+/* Number inputs accept overflow text such as 1e999, whose Number() is
+   Infinity; JSON would persist that as null and invalidate saved state.
+   Return null for non-finite or unsafe values so callers can reject them. */
+function nonNegIntInput(id) {
+  const n = Math.round(Number($(id).value) || 0);
+  return Number.isSafeInteger(n) ? Math.max(0, n) : null;
+}
 
 /* ---------- state ---------- */
 let state = null;
@@ -516,9 +523,10 @@ function saveProduct(e) {
   const id = $("pf-id").value;
   const name = $("pf-name").value.trim();
   const category = $("pf-category").value;
-  const cost = Math.max(0, Math.round(Number($("pf-cost").value) || 0));
-  const price = Math.max(0, Math.round(Number($("pf-price").value) || 0));
-  const stock = Math.max(0, Math.round(Number($("pf-stock").value) || 0));
+  const cost = nonNegIntInput("pf-cost");
+  const price = nonNegIntInput("pf-price");
+  const stock = nonNegIntInput("pf-stock");
+  if (cost === null || price === null || stock === null) { showToast(t("products.invalidNumbers", lang), "error"); return; }
   if (!name) return;
   if (id) {
     const p = productById(id);
@@ -802,8 +810,8 @@ function renderExpenses() {
 function addExpense(e) {
   e.preventDefault();
   const title = $("ef-title").value.trim();
-  const amount = Math.max(0, Math.round(Number($("ef-amount").value) || 0));
-  if (!title || amount <= 0) { showToast(t("expenses.invalid", lang), "warn"); return; }
+  const amount = nonNegIntInput("ef-amount");
+  if (!title || !amount) { showToast(t("expenses.invalid", lang), "warn"); return; }
   state.expenses.push({
     id: uid("x"), title: title, category: $("ef-category").value,
     amount: amount, date: $("ef-date").value || todayISO()
