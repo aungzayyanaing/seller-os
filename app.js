@@ -207,18 +207,23 @@ function isValidState(s) {
   });
 }
 /* Older data may lack seq (or lag behind it): derive the next order /
-   product numbers from existing records so a number is never reused. */
+   product numbers from existing records so a number is never reused.
+   Numbers too large to increment reliably are ignored: past the
+   safe-integer range ++ repeats a value, and the resulting duplicate
+   order number/SKU would fail validation on the next load. Reseeding
+   from ordinary records starts low and cannot collide with them. */
 function ensureSeq(s) {
    if (!s.seq) s.seq = { order: 1001, product: 101 };
-   s.seq.order = Math.max(1001, Math.floor(s.seq.order));
-   s.seq.product = Math.max(101, Math.floor(s.seq.product));
-   s.orders.forEach(function (o) {
+      const usableSeq = (n) => Number.isSafeInteger(n) && n <= 1e12;
+     s.seq.order = Math.max(1001, usableSeq(Math.floor(s.seq.order)) ? Math.floor(s.seq.order) : 0);
+      s.seq.product = Math.max(101, usableSeq(Math.floor(s.seq.product)) ? Math.floor(s.seq.product) : 0);
+      s.orders.forEach(function (o) {
       const m = /^SO-(\d+)$/.exec(o.number);
-      if (m) s.seq.order = Math.max(s.seq.order, +m[1] + 1);
+      if (m && usableSeq(+m[1])) s.seq.order = Math.max(s.seq.order, +m[1] + 1);
    });
    s.products.forEach(function (p) {
       const m = /^SKU-(\d+)$/.exec(p.sku || "");
-      if (m) s.seq.product = Math.max(s.seq.product, +m[1] + 1);
+      if (m && usableSeq(+m[1])) s.seq.product = Math.max(s.seq.product, +m[1] + 1);
    });
 }
 /* Stored data that fails validation (an older schema shape, or partial
