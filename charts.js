@@ -13,7 +13,7 @@ const CHART_COLORS = {
   text: "#6B7280"
 };
 
-const DONUT_PALETTE = ["#D97706", "#FBBF24", "#92400E", "#FCD34D", "#78350F", "#B45309", "#A16207"];
+const DONUT_PALETTE = ["#D97706", "#FBBF24", "#92400E", "#FCD34D", "#78350F", "#B45309", "#A16207", "#F59E0B"];
 
 function setupCanvas(canvas, height) {
   const dpr = window.devicePixelRatio || 1;
