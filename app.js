@@ -500,8 +500,8 @@ function renderProducts() {
       '<td class="num ' + (p.stock <= LOW_STOCK_AT ? "low" : "") + '">' + p.stock + "</td>" +
       '<td class="num">' + margin + "%</td>" +
       '<td class="row-actions">' +
-      '<button class="btn small" data-edit-product="' + p.id + '">' + icon("edit") + esc(t("common.edit", lang)) + "</button> " +
-      '<button class="btn small danger" data-delete-product="' + p.id + '">' + icon("trash") + esc(t("common.delete", lang)) + "</button>" +
+      '<button class="btn small" data-edit-product="' + esc(p.id) + '">' + icon("edit") + esc(t("common.edit", lang)) + "</button> " +
+      '<button class="btn small danger" data-delete-product="' + esc(p.id) + '">' + icon("trash") + esc(t("common.delete", lang)) + "</button>" +
       "</td></tr>";
   }).join("");
 }
@@ -560,13 +560,13 @@ function renderNewOrder() {
   const custSel = $("order-customer");
   custSel.innerHTML = '<option value="">' + esc(t("order.selectCustomer", lang)) + "</option>" +
     state.customers.map(function (c) {
-      return '<option value="' + c.id + '">' + esc(c.name) + " (" + esc(c.phone || "") + ")</option>";
+      return '<option value="' + esc(c.id) + '">' + esc(c.name) + " (" + esc(c.phone || "") + ")</option>";
     }).join("");
   if (keepCust) custSel.value = keepCust;
   const prodSel = $("order-product");
   prodSel.innerHTML = '<option value="">' + esc(t("order.selectProduct", lang)) + "</option>" +
     state.products.map(function (p) {
-      return '<option value="' + p.id + '">' + esc(p.name) + " — " + fmt(p.price) +
+      return '<option value="' + esc(p.id) + '">' + esc(p.name) + " — " + fmt(p.price) +
         " (" + esc(t("products.stock", lang)) + ": " + p.stock + ")</option>";
     }).join("");
   if (keepProd) prodSel.value = keepProd;
@@ -672,13 +672,13 @@ function renderOrders() {
       "<td>" + esc(o.customerName) + "</td>" +
       '<td class="num">' + fmt(o.total) + "</td>" +
       "<td>" + esc(t("pay." + o.payment, lang)) + "</td>" +
-      '<td><select class="status-select" data-order-status="' + o.id + '" aria-label="' + esc(t("orders.status", lang)) + " " + esc(o.number) + '">' +
+      '<td><select class="status-select" data-order-status="' + esc(o.id) + '" aria-label="' + esc(t("orders.status", lang)) + " " + esc(o.number) + '">' +
       STATUSES.map(function (st) {
         return '<option value="' + st + '"' + (st === o.status ? " selected" : "") + ">" + esc(t("status." + st, lang)) + "</option>";
       }).join("") + "</select></td>" +
       '<td class="row-actions">' +
-      '<button class="btn small" data-view-order="' + o.id + '">' + icon("eye") + esc(t("orders.view", lang)) + "</button> " +
-      (canCancel ? '<button class="btn small danger" data-cancel-order="' + o.id + '">' + icon("x") + esc(t("orders.cancel", lang)) + "</button>" : "") +
+      '<button class="btn small" data-view-order="' + esc(o.id) + '">' + icon("eye") + esc(t("orders.view", lang)) + "</button> " +
+      (canCancel ? '<button class="btn small danger" data-cancel-order="' + esc(o.id) + '">' + icon("x") + esc(t("orders.cancel", lang)) + "</button>" : "") +
       "</td></tr>";
   }).join("");
 }
@@ -748,8 +748,8 @@ function renderCustomers() {
       '<td class="num">' + spent.length + "</td>" +
       '<td class="num">' + fmt(total) + "</td>" +
       '<td class="row-actions">' +
-      '<button class="btn small" data-edit-customer="' + c.id + '">' + icon("edit") + esc(t("common.edit", lang)) + "</button> " +
-      '<button class="btn small danger" data-delete-customer="' + c.id + '">' + icon("trash") + esc(t("common.delete", lang)) + "</button>" +
+      '<button class="btn small" data-edit-customer="' + esc(c.id) + '">' + icon("edit") + esc(t("common.edit", lang)) + "</button> " +
+      '<button class="btn small danger" data-delete-customer="' + esc(c.id) + '">' + icon("trash") + esc(t("common.delete", lang)) + "</button>" +
       "</td></tr>";
   }).join("");
 }
@@ -804,7 +804,7 @@ function renderExpenses() {
       "<td>" + esc(t("exp." + e.category, lang)) + "</td>" +
       '<td class="num">' + fmt(e.amount) + "</td>" +
       "<td>" + fmtDate(e.date) + "</td>" +
-      '<td><button class="btn small danger" data-delete-expense="' + e.id + '">' + icon("trash") + esc(t("common.delete", lang)) + "</button></td></tr>";
+      '<td><button class="btn small danger" data-delete-expense="' + esc(e.id) + '">' + icon("trash") + esc(t("common.delete", lang)) + "</button></td></tr>";
   }).join("");
 }
 function addExpense(e) {
