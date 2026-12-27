@@ -1155,3 +1155,10 @@ document.addEventListener("DOMContentLoaded", init);
   });
 
   
+// Follow hash changes after load (pasted/bookmarked link, back/forward);
+// init only reads the hash once, so the view would otherwise stay stale
+// while the URL names a different view.
+window.addEventListener("hashchange", function () {
+  const hash = (location.hash || "").replace("#", "");
+  if (hash !== currentView) showView(hash);
+});
