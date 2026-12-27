@@ -13,11 +13,11 @@ const VIEWS = ["dashboard", "products", "new-order", "orders", "customers", "exp
 
 /* ---------- storage (with in-memory fallback) ---------- */
 let memoryStore = null;
-function lsGet() {
+function lsGet() { if (memoryStore !== null) return memoryStore; /* newest state after a failed write */
   try { return window.localStorage.getItem(LS_KEY); } catch (e) { return memoryStore; }
 }
 function lsSet(v) {
-  try { window.localStorage.setItem(LS_KEY, v); } catch (e) { memoryStore = v; }
+  try { window.localStorage.setItem(LS_KEY, v); memoryStore = null; return true; } catch (e) { memoryStore = v; return false; }
 }
 
 /* ---------- helpers ---------- */
@@ -246,7 +246,7 @@ function load() {
 }
 function save() {
   state.settings.lang = lang;
-  lsSet(JSON.stringify(state));
+  /* Warn instead of letting the caller's success toast imply the change was persisted: it will be lost on reload. */ if (!lsSet(JSON.stringify(state))) showToast(t("data.saveFailed", lang), "warn");
 }
 
 /* ---------- Iconography (inline SVG, one consistent stroke style) ----------
@@ -312,7 +312,7 @@ function applyI18n() {
   $("langToggle").innerHTML = icon("globe") + "<span>" + (lang === "my" ? "English" : "မြန်မာ") + "</span>";
 }
 
-function showToast(msg, kind) {
+function showToast(msg, kind) { /* A warning (e.g. save failed) must stay visible, not be replaced by the success toast that follows it. */ if (kind !== "warn" && Date.now() < (showToast.warnUntil || 0)) return; if (kind === "warn") showToast.warnUntil = Date.now() + 2600;
   const toast = $("toast");
   const ic = kind === "warn" ? "alert" : "check-circle";
   toast.innerHTML = icon(ic) + "<span>" + esc(msg) + "</span>";
@@ -1201,3 +1201,5 @@ window.addEventListener("hashchange", function () {
   const hash = (location.hash || "").replace("#", "");
   if (hash !== currentView) showView(hash);
 });
+
+  
