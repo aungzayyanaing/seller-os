@@ -68,8 +68,8 @@ function drawMultiLineChart(canvas, labels, series, height) {
   });
   if (max === 0 && min === 0) max = 1;
   const range = max - min || 1;
-  max = max + range * 0.1;
-  min = min - range * 0.1;
+  if (max > 0) max = max + range * 0.1;
+  if (min < 0) min = min - range * 0.1;
 
   function x(i) { return pad.l + (plotW * i) / Math.max(labels.length - 1, 1); }
   function y(v) { return pad.t + plotH - ((v - min) / (max - min)) * plotH; }
