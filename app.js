@@ -623,7 +623,7 @@ function saveOrder() {
   if (unavailable) { showToast(t("order.outOfStock", lang), "warn"); return; }
   let customerId = $("order-customer").value;
   let customerName = "";
-  const newName = $("order-new-name").value.trim();
+  if (!Number.isSafeInteger(total)) { showToast(t("invalid_amount", lang), "warn"); return; } const newName = $("order-new-name").value.trim();
   if (customerId) {
     const c = customerById(customerId);
     customerName = c ? c.name : "";
