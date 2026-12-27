@@ -526,7 +526,7 @@ function saveProduct(e) {
   const cost = nonNegIntInput("pf-cost");
   const price = nonNegIntInput("pf-price");
   const stock = nonNegIntInput("pf-stock");
-  if (cost === null || price === null || stock === null) { showToast(t("products.invalidNumbers", lang), "error"); return; }
+  if (cost === null || price === null || stock === null) { showToast(t("products.invalidNumbers", lang), "warn"); return; }
   if (!name) return;
   if (id) {
     const p = productById(id);
