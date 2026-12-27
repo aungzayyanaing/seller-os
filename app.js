@@ -535,7 +535,7 @@ function saveProduct(e) {
   
   if (id) {
     const p = productById(id);
-    if (p) { p.name = name; p.category = category; p.cost = cost; p.price = price; p.stock = stock; }
+    if (!p) { closeModal("product-modal"); showToast(t("orders.productGone", lang), "warn"); return; } p.name = name; p.category = category; p.cost = cost; p.price = price; p.stock = stock;
      // Sync any in-progress order line, which snapshots name/price/cost when added.
      if (p) orderLines.forEach(function (l) { if (l.productId === p.id) { l.name = p.name; l.price = p.price; l.cost = p.cost; } });
   } else {
