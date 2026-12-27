@@ -187,7 +187,7 @@ function isValidState(s) {
                        
       !isNum(s.seq.product))) return false;
   if (s.settings != null && (!isRecord(s.settings) ||
-      !isOptStr(s.settings.lang))) return false;
+      (s.settings.lang != null && s.settings.lang !== "my" && s.settings.lang !== "en"))) return false;
   return s.products.every(function (p) {
     return isRecord(p) && isId(p.id) && isStr(p.name) && CATEGORIES.includes(p.category) &&
       isInt(p.cost) && p.cost >= 0 && isInt(p.price) && p.price >= 0 && isInt(p.stock) && p.stock >= 0 && isOptStr(p.sku);
